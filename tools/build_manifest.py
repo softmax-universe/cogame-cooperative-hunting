@@ -363,7 +363,7 @@ BUNDLED = [
         "env": {
             "PLAYER_PROMPT": PLAYER_PROMPT_DEFAULT,
             "COWORLD_LLM_ENABLED": "true",
-            "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+            "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
         },
         "source_url": REPO,
     },
