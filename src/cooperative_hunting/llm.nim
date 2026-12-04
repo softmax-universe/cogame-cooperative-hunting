@@ -554,7 +554,7 @@ proc parsePlan*(
 # Transport
 # ---------------------------------------------------------------------------
 
-proc requestFor(client: LlmClient, system, user: string, slot: int):
+proc requestFor(client: LlmClient, system, user: string, slot: int, legal, aliases: seq[string]):
     tuple[url: string, headers: HttpHeaders, body: string] =
   var body = %*{
     "max_tokens": client.maxOutputTokens,
@@ -574,6 +574,12 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
     body["model"] = %client.model
     if client.model == "anthropic/claude-haiku-5.5":
       body["thinking"] = %*{"type": "disabled"}
+      let schema = %*{"type": "object", "additionalProperties": false, "required": ["intent", "target"],
+        "properties": {"intent": {"type": "string", "enum": LegalIntents},
+          "target": {"type": "string", "enum": legal}, "side": {"type": "string", "enum": LegalSides},
+          "with": {"type": "array", "maxItems": MaxWithItems, "items": {"type": "string", "enum": aliases}},
+          "say": {"type": "string"}, "note": {"type": "string"}}}
+      body["output_config"] = %*{"format": {"type": "json_schema", "schema": schema}}
     headers["anthropic-version"] = AnthropicVersion
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
@@ -664,7 +670,7 @@ proc runPlanBatch*(
       var user = requests[index].user
       if attempt > 0:
         user.add("\n" & RetryHint)
-      let request = client.requestFor(requests[index].system, user, requests[index].slot)
+      let request = client.requestFor(requests[index].system, user, requests[index].slot, legal[index], aliases)
       batch.post(request.url, request.headers, request.body, $index)
       bodies.add(request.body)
     client.noteRequests(open.len)
