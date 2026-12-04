@@ -45,7 +45,7 @@ Schema:
  "side":"N|S|E|W|any","with":["<ally alias>",...],"say":"<=120 chars","note":"<=200 chars"}
 Example:
 {"intent":"hunt","target":"rabbit@14,12","side":"any","with":[],"say":"Taking rabbit","note":"solo"}
-"side" defaults to "any", "with" defaults to [], and "say"/"note" default to "" if omitted.
+"with" names at most three allies, even for a larger hunting party. "side" defaults to "any", "with" defaults to [], and "say"/"note" default to "" if omitted.
 "say" is broadcast to spectators. "note" is private and is handed back to you next turn."""
 
 type
@@ -669,7 +669,7 @@ proc runPlanBatch*(
     for index in open:
       var user = requests[index].user
       if attempt > 0:
-        user.add("\n" & RetryHint)
+        user.add("\n" & RetryHint & " Rejection: " & result[index].error)
       let request = client.requestFor(requests[index].system, user, requests[index].slot, legal[index], aliases)
       batch.post(request.url, request.headers, request.body, $index)
       bodies.add(request.body)
